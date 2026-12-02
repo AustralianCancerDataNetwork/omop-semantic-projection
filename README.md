@@ -57,7 +57,4 @@ Only the answer-list lookup defers the check and lets projection continue.
 
 ## Versioning and releases
 
-Versions are derived from Git tags. The minimum supported versions must be the
-Groundworkers release that provides the concept facts lookup and the
-omop-semantics release that provides the projection vocabulary protocol with
-answer-list checks.
+Versions are derived from Git tags.
