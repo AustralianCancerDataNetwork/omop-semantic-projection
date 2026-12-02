@@ -1,60 +1,51 @@
 # OMOP Semantic Projection
 
-OMOP Semantic Projection lets projection check concepts against the vocabulary
-configured in Groundworkers. Projection uses these read-only lookups to confirm
-that a concept exists, is standard, belongs to the expected domain, sits under
-the expected hierarchy anchor, or is an allowed answer to a question.
+OMOP Semantic Projection adds read-only tools to Groundworkers. Give it a record whose concepts
+have already been mapped and a binding that connects source keys to a shape. It returns OMOP CDM
+row fragments, links, and validation results. Your loader assigns IDs and inserts the rows.
 
 ## Tools
 
-Groundworkers discovers the installed package as a plugin. It registers no
-server tools. Python callers can use the vocabulary checks directly.
+| Tool | Use |
+| --- | --- |
+| `semantic_list_shapes` | List effective shapes and the roles, context and code groups each binding needs. |
+| `semantic_check_binding` | Check a binding and its fixed concepts without projecting a record. |
+| `semantic_project` | Apply one binding to one record and return the projection result. |
 
-## Configuration
+The `semantic_*` prefix is a deliberate exception to the Groundworkers plugin-name convention.
+It preserves the existing `semantic_project` name.
 
-The plugin uses the vocabulary connection already configured in Groundworkers.
-It needs no separate settings or credentials.
+## Quick start
 
-## Setup
+Install `omop-semantic-projection` in the environment that runs Groundworkers and restart the
+server. For a DuckDB CDM, install Groundworkers with its `duckdb` extra. The packaged shapes are
+available with the existing Groundworkers configuration.
 
-Groundworkers builds an oracle at server startup without running a registry
-audit. To audit the registry when setting up projection, call
-`build_projection_oracle` with the configured Groundworkers `VocabService` and
-`GraphService` and pass the oracle to the shape runtime.
+Call `semantic_project` with these arguments to project a numeric measurement.
 
-```python
-from omop_semantic_projection import build_projection_oracle
-from omop_semantics.projection import ShapeRuntime
-
-oracle = build_projection_oracle(vocab, graph)
-runtime = ShapeRuntime.from_yaml_paths(shape_paths, oracle=oracle)
+```json
+{
+  "binding": {
+    "shape": "numeric_measurement",
+    "roles": {"concept": "spirometry/test", "value": "spirometry/result"}
+  },
+  "record": {"spirometry/test": 3024653, "spirometry/result": "2.25"}
+}
 ```
 
-The builder audits named concepts and hierarchy anchors in the default registry
-in one query. If you pass a custom registry to the shape runtime, pass the same
-registry to the builder with `registry=...`.
+For a site catalogue, set `site_catalogues` in `[tools.omop_semantic_projection]`. Put named
+maps under `[tools.omop_semantic_projection.external_maps]` as inline tables or paths to JSON
+objects. Relative paths are resolved from the stack TOML's directory. See the configuration and
+diagnosis example in the [usage guide](docs/usage.md).
 
-The audit summarizes the counts of missing, inactive, and non-standard
-concepts at WARNING if it finds any and at INFO if all counts are zero. An INFO
-line names each affected concept and its registry reference. An ancestry anchor
-needs to exist and be active. It can be a classification concept. Audit
-findings and failed audit queries allow projection setup to continue.
-Projection still checks fixed concepts when it first uses each shape or binding.
+## Contract owners
 
-### Vocabulary query failures
-
-A query failure during an ancestry, standardness, domain, reverse relationship,
-or domain concept lookup raises `GroundworkersError` and stops projection.
-Only the answer-list lookup defers the check and lets projection continue.
-
-## Package layout
-
-| Module | Responsibility |
+| Package | Contract |
 | --- | --- |
-| `service.py` | Implements the vocabulary oracle using Groundworkers services. |
-| `registry_audit.py` | Checks registry concepts and hierarchy anchors. |
-| `plugin.py` | Connects the oracle to the Groundworkers plugin host. |
+| `omop-semantics` | Shape catalogues, `ShapeBinding`, `ProjectionResult`, registry, and projection rules. |
+| `groundworkers` | Plugin hosting, MCP errors, and routed vocabulary reads. |
+| `omop-semantic-projection` | The MCP tools, site catalogue and map configuration, and vocabulary oracle adapter. |
 
-## Versioning and releases
-
-Versions are derived from Git tags.
+Python integrations can also import `ProjectionVocabularyOracle` and `build_projection_oracle`
+from `omop_semantic_projection`. The builder audits the supplied registry before returning an
+oracle for an omop-semantics `ShapeRuntime`.

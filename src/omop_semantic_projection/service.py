@@ -1,13 +1,46 @@
-"""Check projection concepts through Groundworkers vocabulary services."""
+"""Delegate projection to omop-semantics and vocabulary reads to Groundworkers."""
+
+from collections.abc import Mapping
+from typing import Any
 
 from groundworkers.base.errors import GroundworkersError
 from groundworkers.services.graph import GraphService
 from groundworkers.services.vocab import VocabService
-from omop_semantics.projection import CheckStatus, ClosedAnswerList, VocabularyOracle
+from omop_semantics.projection import (
+    BindingIssue,
+    CheckStatus,
+    ClosedAnswerList,
+    OmopShape,
+    ProjectionResult,
+    ShapeBinding,
+    ShapeRuntime,
+    VocabularyOracle,
+)
 from omop_semantics.runtime.default_valuesets import runtime
 from omop_semantics.runtime.value_sets import RuntimeValueSets
 
 from .registry_audit import warn_registry_findings
+
+
+class ProjectionService:
+    """Serve requests from one compiled shape runtime."""
+
+    def __init__(self, shape_runtime: ShapeRuntime) -> None:
+        self._runtime = shape_runtime
+
+    def shapes(self) -> tuple[OmopShape, ...]:
+        return tuple(self.get_shape(name) for name in self._runtime.names())
+
+    def get_shape(self, name: str) -> OmopShape:
+        return self._runtime.get(name)
+
+    def check_binding(self, binding: ShapeBinding) -> tuple[BindingIssue, ...]:
+        return self._runtime.check_binding(binding)
+
+    def project(
+        self, binding: ShapeBinding, record: Mapping[str, Any]
+    ) -> ProjectionResult:
+        return self._runtime.project(binding, record)
 
 
 class ProjectionVocabularyOracle(VocabularyOracle):
