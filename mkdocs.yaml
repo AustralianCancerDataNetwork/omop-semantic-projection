@@ -1,0 +1,39 @@
+site_name: omop-semantic-projection
+site_description: Project mapped source records into OMOP CDM row fragments through Groundworkers
+site_url: https://AustralianCancerDataNetwork.github.io/omop-semantic-projection
+repo_url: https://github.com/AustralianCancerDataNetwork/omop-semantic-projection
+repo_name: omop-semantic-projection
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.path
+    - navigation.top
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: light-blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Usage: usage.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+plugins:
+  - search
