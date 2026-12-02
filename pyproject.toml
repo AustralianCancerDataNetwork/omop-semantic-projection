@@ -11,9 +11,15 @@ dependencies = [
   "pydantic>=2,<3",
 ]
 
+[project.urls]
+Documentation = "https://AustralianCancerDataNetwork.github.io/omop-semantic-projection"
+Repository = "https://github.com/AustralianCancerDataNetwork/omop-semantic-projection"
+
 [project.optional-dependencies]
 dev = [
   "groundworkers[duckdb]>=0.12,<1",
+  "mkdocs>=1.6.1",
+  "mkdocs-material>=9.7.1",
   "pytest>=9,<10",
   "ruff>=0.4",
   "ty>=0.0.59",
