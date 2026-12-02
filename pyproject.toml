@@ -1,16 +1,19 @@
 [project]
 name = "omop-semantic-projection"
 dynamic = ["version"]
-description = "Checks projection concepts against the configured Groundworkers vocabulary."
+description = "Projects source records into OMOP CDM row fragments through Groundworkers."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
   "groundworkers>=0.12,<1",
+  "oa-configurator>=2.1,<3",
   "omop-semantics>=0.11,<1",
+  "pydantic>=2,<3",
 ]
 
 [project.optional-dependencies]
 dev = [
+  "groundworkers[duckdb]>=0.12,<1",
   "pytest>=9,<10",
   "ruff>=0.4",
   "ty>=0.0.59",

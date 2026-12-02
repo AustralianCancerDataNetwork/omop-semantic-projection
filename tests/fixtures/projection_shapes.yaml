@@ -1,0 +1,65 @@
+# Test fixture from omop-semantics docs/examples/projection_shapes.yaml.
+shapes:
+  - name: body_weight
+    version: "1"
+    roles: [concept, value]
+    context: [unit, visit_date, visit]
+    rows:
+      - id: weight
+        profile: measurement_numeric_with_unit
+        concept: {role: concept}
+        constraints:
+          - {kind: domain, reference: Measurement}
+        value:
+          kind: numeric_with_unit
+          source: {role: value}
+          unit:
+            source: {context: unit}
+            allowed: measurements_numeric.body_size_units
+            canonical: measurements_numeric.body_size_units.kg
+            conversions:
+              - {unit: measurements_numeric.body_size_units.lb, factor: 0.45359237}
+        context:
+          event_date:
+            - source: {context: visit_date}
+          visit: {context: visit}
+
+  - name: cancer_diagnosis_with_tumour_size
+    version: "1"
+    roles: [diagnosis, size_test, size]
+    context: [diagnosis_date, visit_date, visit, status, size_unit]
+    optional_context: [diagnosis_date, status]
+    rows:
+      - id: diagnosis
+        profile: condition_with_status
+        concept: {role: diagnosis}
+        constraints:
+          - {kind: domain, reference: Condition}
+        value: {kind: presence}
+        context:
+          event_date:
+            - source: {context: diagnosis_date}
+            - source: {context: visit_date}
+          visit: {context: visit}
+        derivations:
+          - target_slot: condition_status_concept_id
+            source: {context: status}
+            when: {source: {context: status}, test: answered}
+            mapping: {external_map: diagnosis-status}
+      - id: tumour_size
+        profile: measurement_numeric_with_unit
+        concept: {role: size_test}
+        required: false
+        value:
+          kind: numeric_with_unit
+          source: {role: size}
+          unit: {source: {context: size_unit}}
+        context:
+          event_date:
+            - source: {context: diagnosis_date}
+            - source: {context: visit_date}
+          visit: {context: visit}
+    links:
+      - source_row: tumour_size
+        target_row: diagnosis
+        mechanism: measurement
