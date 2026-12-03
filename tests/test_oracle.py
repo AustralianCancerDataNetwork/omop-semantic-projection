@@ -1,7 +1,7 @@
 import logging
 from types import SimpleNamespace
 
-from groundworkers.base.errors import GroundworkersError
+from groundworkers.plugins import GroundworkersError
 from groundworkers.services.vocab import VocabularyConceptFacts
 from omop_semantics.projection import CheckStatus
 from omop_semantics.runtime.default_valuesets import runtime

@@ -4,7 +4,7 @@ from dataclasses import asdict
 from typing import Any
 
 from groundworkers.base import GroundworkersMCPServer
-from groundworkers.base.errors import GroundworkersError
+from groundworkers.plugins import GroundworkersError
 from omop_semantics.projection import BindingError, BindingIssueCode, ShapeBinding
 
 from .service import ProjectionService
