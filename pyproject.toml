@@ -5,7 +5,7 @@ description = "Projects source records into OMOP CDM row fragments through Groun
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-  "groundworkers>=0.12,<1",
+  "groundworkers>=0.13,<1",
   "oa-configurator>=2.1,<3",
   "omop-semantics>=0.11,<1",
   "pydantic>=2,<3",
@@ -17,7 +17,7 @@ Repository = "https://github.com/AustralianCancerDataNetwork/omop-semantic-proje
 
 [project.optional-dependencies]
 dev = [
-  "groundworkers[duckdb]>=0.12,<1",
+  "groundworkers[duckdb]>=0.13,<1",
   "mkdocs>=1.6.1",
   "mkdocs-material>=9.7.1",
   "pytest>=9,<10",

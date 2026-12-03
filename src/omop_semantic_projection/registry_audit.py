@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterator
 from itertools import chain
 
-from groundworkers.base.errors import GroundworkersError
+from groundworkers.plugins import GroundworkersError
 from groundworkers.services.vocab import VocabService
 from omop_semantics.runtime.value_sets import RuntimeValueSet, RuntimeValueSets
 

@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import Any
 
-from groundworkers.base.errors import GroundworkersError
+from groundworkers.plugins import GroundworkersError
 from groundworkers.services.graph import GraphService
 from groundworkers.services.vocab import VocabService
 from omop_semantics.projection import (
