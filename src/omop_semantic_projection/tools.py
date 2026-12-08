@@ -36,7 +36,7 @@ def _binding_error_message(
 
 
 def register_tools(server: GroundworkersMCPServer, service: ProjectionService) -> None:
-    @server.tool("semantic_project")
+    @server.tool("semantic_project", effect_class="read")
     def semantic_project(
         binding: ShapeBinding, record: dict[str, Any]
     ) -> dict[str, Any]:
@@ -48,7 +48,7 @@ def register_tools(server: GroundworkersMCPServer, service: ProjectionService) -
                 "INVALID_INPUT", _binding_error_message(exc, binding, service)
             ) from None
 
-    @server.tool("semantic_list_shapes")
+    @server.tool("semantic_list_shapes", effect_class="read")
     def semantic_list_shapes() -> dict[str, Any]:
         """List effective projection shapes and the roles, context and code groups they need."""
         return {
@@ -58,7 +58,7 @@ def register_tools(server: GroundworkersMCPServer, service: ProjectionService) -
             ]
         }
 
-    @server.tool("semantic_check_binding")
+    @server.tool("semantic_check_binding", effect_class="read")
     def semantic_check_binding(binding: ShapeBinding) -> dict[str, Any]:
         """Check the wiring and fixed concepts of a shape binding without projecting a record."""
         issues = service.check_binding(binding)
