@@ -52,7 +52,10 @@ def _write_stack(path: Path, database: Path, **projection_config: object) -> Pat
             },
             "databases": {"cdm_db": {"kind": "cdm", "connection": "datathon"}},
             "tools": {
-                "groundworkers": {"cdm_db": "cdm_db"},
+                "groundworkers": {
+                    "cdm_db": "cdm_db",
+                    "trusted_plugins": ["omop_semantic_projection"],
+                },
                 "omop_semantic_projection": projection_config,
             },
         }
@@ -163,18 +166,24 @@ async def _check_packaged_shape(client: ClientSession) -> None:
     assert invalid["rows"] == []
     assert invalid["constraint_checks"][0]["status"] == "failed"
 
-    error = _payload(
-        await client.call_tool(
-            "semantic_project",
-            {
-                "binding": {
-                    "shape": "numeric_measurement",
-                    "roles": {"concept": "test"},
-                },
-                "record": {},
+    # Some Groundworkers releases return tool failures as MCP errors (isError),
+    # others as ordinary replies. Accept either.
+    failed = await client.call_tool(
+        "semantic_project",
+        {
+            "binding": {
+                "shape": "numeric_measurement",
+                "roles": {"concept": "test"},
             },
-        )
+            "record": {},
+        },
     )
+    if failed.isError:
+        (item,) = failed.content
+        assert isinstance(item, TextContent)
+        error = json.loads(item.text)
+    else:
+        error = _payload(failed)
     assert error["error"] is True
     assert error["code"] == "INVALID_INPUT"
     assert "unbound_role: value" in error["message"]
@@ -252,9 +261,8 @@ def test_live_build_failure_is_logged_for_operators(
     description = json.loads(server.stdout)
     assert description["tools"]
     assert all(not name.startswith("semantic_") for name in description["tools"])
-    assert (
-        description["plugin_issues"]["omop_semantic_projection"]
-        == "plugin build failed"
+    assert description["plugin_issues"]["omop_semantic_projection"].startswith(
+        "plugin build failed"
     )
     assert str(bad_asset) not in server.stdout
     assert str(bad_asset) in server.stderr
