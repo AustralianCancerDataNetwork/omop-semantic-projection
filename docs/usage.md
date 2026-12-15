@@ -5,6 +5,15 @@
 Install the plugin alongside Groundworkers. The plugin uses the host's configured vocabulary
 connection and performs a registry audit at startup. Audit warnings appear in the server log.
 
+The plugin reads vocabulary tables through the host's CDM engine, which Groundworkers gives only
+to trusted plugins. List the plugin in `trusted_plugins`; otherwise the host does not load it
+and reports `needs trusted_plugins (cdm_engine)` in its plugin issues.
+
+```toml
+[tools.groundworkers]
+trusted_plugins = ["omop_semantic_projection"]
+```
+
 Add any site catalogues in the order you want them loaded. The packaged omop-semantics catalogue
 loads first. When two layers define the same shape, the later definition replaces the whole
 earlier shape. Restart Groundworkers after editing a catalogue or map.
