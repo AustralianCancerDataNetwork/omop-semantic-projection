@@ -476,6 +476,12 @@
 <h2 id="configure-site-catalogues-and-maps">Configure site catalogues and maps</h2>
 <p>Install the plugin alongside Groundworkers. The plugin uses the host's configured vocabulary
 connection and performs a registry audit at startup. Audit warnings appear in the server log.</p>
+<p>The plugin reads vocabulary tables through the host's CDM engine, which Groundworkers gives only
+to trusted plugins. List the plugin in <code>trusted_plugins</code>; otherwise the host does not load it
+and reports <code>needs trusted_plugins (cdm_engine)</code> in its plugin issues.</p>
+<div class="highlight"><pre><span></span><code><span class="k">[tools.groundworkers]</span>
+<span class="n">trusted_plugins</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"omop_semantic_projection"</span><span class="p">]</span>
+</code></pre></div>
 <p>Add any site catalogues in the order you want them loaded. The packaged omop-semantics catalogue
 loads first. When two layers define the same shape, the later definition replaces the whole
 earlier shape. Restart Groundworkers after editing a catalogue or map.</p>
